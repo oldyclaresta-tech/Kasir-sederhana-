@@ -1,0 +1,913 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KasirKu - Sistem Kasir</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f6f8;
+    color: #252b36;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    background: #192b27;
+    color: white;
+    padding: 25px 18px;
+    position: fixed;
+    height: 100vh;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+.logo span {
+    color: #8dc5a5;
+}
+
+.menu-title {
+    font-size: 11px;
+    color: #9baaa4;
+    margin: 20px 10px 12px;
+    letter-spacing: 1px;
+}
+
+.menu button {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 7px;
+    background: transparent;
+    border: none;
+    color: #d5ded9;
+    text-align: left;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.menu button:hover,
+.menu button.active {
+    background: #30483f;
+    color: white;
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    padding: 30px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.header h2 {
+    font-size: 23px;
+}
+
+.header p {
+    font-size: 13px;
+    color: #858c97;
+    margin-top: 7px;
+}
+
+.profile {
+    background: white;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* SECTION */
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.section-title {
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 10px;
+    border: 1px solid #e9ebef;
+}
+
+.card p {
+    font-size: 13px;
+    color: #858c97;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    font-size: 24px;
+    color: #203c32;
+}
+
+/* CONTENT */
+.panel {
+    background: white;
+    padding: 23px;
+    border-radius: 10px;
+    border: 1px solid #e9ebef;
+    margin-bottom: 22px;
+}
+
+.panel h3 {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+/* FORM */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: #555e69;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dfe3e8;
+    border-radius: 6px;
+    outline: none;
+    font-size: 13px;
+    background: white;
+}
+
+input:focus, select:focus {
+    border-color: #527c68;
+}
+
+button {
+    cursor: pointer;
+}
+
+.btn {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 6px;
+    background: #294d3e;
+    color: white;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.btn:hover {
+    background: #203c32;
+}
+
+.btn-light {
+    background: #edf2ef;
+    color: #294d3e;
+}
+
+.btn-danger {
+    background: #fceaea;
+    color: #c0392b;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 5px;
+}
+
+/* TABLE */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+th, td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f2;
+    font-size: 13px;
+}
+
+th {
+    color: #858c97;
+    font-weight: 500;
+    background: #fafbfc;
+}
+
+td {
+    color: #38404a;
+}
+
+/* TRANSACTION */
+.transaction-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    margin: 13px 0;
+    font-size: 14px;
+}
+
+.total strong {
+    color: #294d3e;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf0f2;
+    font-size: 13px;
+}
+
+/* PRINT */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #receipt, #receipt * {
+        visibility: visible;
+    }
+
+    #receipt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 15px;
+        color: black;
+    }
+}
+
+/* RESPONSIVE */
+@media(max-width: 850px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+        padding: 20px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .transaction-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .sidebar {
+        width: 65px;
+        padding: 20px 7px;
+    }
+
+    .logo {
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .logo span {
+        display: none;
+    }
+
+    .menu-title {
+        display: none;
+    }
+
+    .menu button {
+        font-size: 0;
+        text-align: center;
+        padding: 13px 3px;
+    }
+
+    .menu button::first-letter {
+        font-size: 17px;
+    }
+
+    .main {
+        margin-left: 65px;
+        width: calc(100% - 65px);
+        padding: 15px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    .profile {
+        display: none;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="logo">Kasir<span>Ku.</span></div>
+
+    <div class="menu-title">MENU UTAMA</div>
+
+    <nav class="menu">
+        <button class="active" onclick="showPage('dashboard',this)">⌂ Dashboard</button>
+        <button onclick="showPage('barang',this)">▣ Data Barang</button>
+        <button onclick="showPage('transaksi',this)">＋ Transaksi</button>
+        <button onclick="showPage('laporan',this)">▤ Laporan</button>
+    </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<header class="header">
+    <div>
+        <h2 id="pageTitle">Dashboard</h2>
+        <p>Selamat datang di sistem kasir Anda.</p>
+    </div>
+    <div class="profile">Administrator</div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section active">
+
+    <div class="cards">
+        <div class="card">
+            <p>Total Penjualan Hari Ini</p>
+            <h3 id="todaySales">Rp0</h3>
+        </div>
+
+        <div class="card">
+            <p>Total Transaksi Hari Ini</p>
+            <h3 id="todayTransactions">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Total Jenis Barang</p>
+            <h3 id="totalProducts">0</h3>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Transaksi Terbaru</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Nomor Transaksi</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTransactions"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- DATA BARANG -->
+<section id="barang" class="section">
+
+    <h3 class="section-title">Data Barang</h3>
+
+    <div class="panel">
+        <h3>Tambah Barang</h3>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Nama Barang</label>
+                <input type="text" id="productName" placeholder="Masukkan nama barang">
+            </div>
+
+            <div class="form-group">
+                <label>Harga Barang (Rp)</label>
+                <input type="number" id="productPrice" placeholder="Contoh: 15000">
+            </div>
+
+            <div class="form-group">
+                <label>Stok Barang</label>
+                <input type="number" id="productStock" placeholder="Masukkan stok">
+            </div>
+        </div>
+
+        <button class="btn" onclick="addProduct()">Simpan Barang</button>
+    </div>
+
+    <div class="panel">
+        <h3>Daftar Barang</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Barang</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- TRANSAKSI -->
+<section id="transaksi" class="section">
+
+    <h3 class="section-title">Transaksi Pembelian</h3>
+
+    <div class="transaction-grid">
+
+        <div class="panel">
+            <h3>Pilih Barang</h3>
+
+            <div class="form-group">
+                <label>Barang</label>
+                <select id="selectProduct">
+                    <option value="">Pilih barang</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-top:15px">
+                <label>Jumlah Pembelian</label>
+                <input type="number" id="quantity" min="1" value="1">
+            </div>
+
+            <button class="btn" onclick="addToCart()">Tambah ke Keranjang</button>
+
+            <h3 style="margin-top:30px">Keranjang Belanja</h3>
+            <div id="cartList"></div>
+        </div>
+
+        <div class="panel">
+            <h3>Ringkasan Pembayaran</h3>
+
+            <div class="total">
+                <span>Total Belanja</span>
+                <strong id="cartTotal">Rp0</strong>
+            </div>
+
+            <div class="form-group">
+                <label>Uang Dibayarkan</label>
+                <input type="number" id="payment" placeholder="Masukkan nominal pembayaran" oninput="calculateChange()">
+            </div>
+
+            <div class="total">
+                <span>Kembalian</span>
+                <strong id="change">Rp0</strong>
+            </div>
+
+            <button class="btn" style="width:100%" onclick="checkout()">Selesaikan Transaksi</button>
+        </div>
+
+    </div>
+</section>
+
+<!-- LAPORAN -->
+<section id="laporan" class="section">
+
+    <h3 class="section-title">Laporan Penjualan Harian</h3>
+
+    <div class="cards">
+        <div class="card">
+            <p>Total Pendapatan Hari Ini</p>
+            <h3 id="reportSales">Rp0</h3>
+        </div>
+
+        <div class="card">
+            <p>Jumlah Transaksi</p>
+            <h3 id="reportCount">0</h3>
+        </div>
+
+        <div class="card">
+            <p>Barang Terjual</p>
+            <h3 id="reportItems">0</h3>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Riwayat Penjualan</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Nomor Transaksi</th>
+                        <th>Jumlah Barang</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+</main>
+</div>
+
+<!-- STRUK -->
+<div id="receipt" style="display:none"></div>
+
+<script>
+
+// PENYIMPANAN DATA
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+let cart = [];
+
+// FORMAT RUPIAH
+function rupiah(number) {
+    return "Rp" + Number(number).toLocaleString("id-ID");
+}
+
+function saveData() {
+    localStorage.setItem("products", JSON.stringify(products));
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+}
+
+// NAVIGASI
+function showPage(page, button) {
+    document.querySelectorAll(".section").forEach(s => {
+        s.classList.remove("active");
+    });
+
+    document.getElementById(page).classList.add("active");
+
+    document.querySelectorAll(".menu button").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    let titles = {
+        dashboard: "Dashboard",
+        barang: "Data Barang",
+        transaksi: "Transaksi Pembelian",
+        laporan: "Laporan Penjualan"
+    };
+
+    document.getElementById("pageTitle").textContent = titles[page];
+
+    refresh();
+}
+
+// TAMBAH BARANG
+function addProduct() {
+    let name = document.getElementById("productName").value.trim();
+    let price = Number(document.getElementById("productPrice").value);
+    let stock = Number(document.getElementById("productStock").value);
+
+    if (!name || price <= 0 || stock < 0 ||
+        document.getElementById("productPrice").value === "" ||
+        document.getElementById("productStock").value === "") {
+        alert("Mohon isi data barang dengan benar.");
+        return;
+    }
+
+    products.push({
+        id: Date.now(),
+        name,
+        price,
+        stock
+    });
+
+    saveData();
+
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productStock").value = "";
+
+    refresh();
+    alert("Barang berhasil ditambahkan.");
+}
+
+// HAPUS BARANG
+function deleteProduct(id) {
+    if (cart.some(item => item.id === id)) {
+        alert("Barang masih ada di keranjang.");
+        return;
+    }
+
+    if (confirm("Yakin ingin menghapus barang ini?")) {
+        products = products.filter(p => p.id !== id);
+        saveData();
+        refresh();
+    }
+}
+
+// TAMPILKAN BARANG
+function renderProducts() {
+    let table = document.getElementById("productTable");
+
+    table.innerHTML = products.map(p => `
+        <tr>
+            <td>${escapeHTML(p.name)}</td>
+            <td>${rupiah(p.price)}</td>
+            <td>${p.stock}</td>
+            <td>
+                <button class="btn-danger" onclick="deleteProduct(${p.id})">
+                    Hapus
+                </button>
+            </td>
+        </tr>
+    `).join("") || `<tr><td colspan="4">Belum ada barang.</td></tr>`;
+
+    document.getElementById("selectProduct").innerHTML =
+        `<option value="">Pilih barang</option>` +
+        products.filter(p => p.stock > 0).map(p =>
+            `<option value="${p.id}">${escapeHTML(p.name)} - ${rupiah(p.price)} (Stok: ${p.stock})</option>`
+        ).join("");
+}
+
+// MENCEGAH INPUT HTML
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// TAMBAH KERANJANG
+function addToCart() {
+    let id = Number(document.getElementById("selectProduct").value);
+    let qty = Number(document.getElementById("quantity").value);
+
+    let product = products.find(p => p.id === id);
+
+    if (!product || !Number.isInteger(qty) || qty < 1) {
+        alert("Pilih barang dan masukkan jumlah yang benar.");
+        return;
+    }
+
+    let existing = cart.find(item => item.id === id);
+    let totalQty = (existing ? existing.qty : 0) + qty;
+
+    if (totalQty > product.stock) {
+        alert("Stok barang tidak mencukupi.");
+        return;
+    }
+
+    if (existing) {
+        existing.qty += qty;
+    } else {
+        cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            qty: qty
+        });
+    }
+
+    document.getElementById("quantity").value = 1;
+
+    renderCart();
+}
+
+// TAMPILKAN KERANJANG
+function renderCart() {
+    let list = document.getElementById("cartList");
+
+    list.innerHTML = cart.map((item, index) => `
+        <div class="cart-item">
+            <div>
+                <strong>${escapeHTML(item.name)}</strong><br>
+                ${item.qty} x ${rupiah(item.price)}
+            </div>
+            <div>
+                <strong>${rupiah(item.price * item.qty)}</strong>
+                <button class="btn-danger" onclick="removeCart(${index})">X</button>
+            </div>
+        </div>
+    `).join("") || "<p style='color:#999;font-size:13px'>Keranjang masih kosong.</p>";
+
+    document.getElementById("cartTotal").textContent = rupiah(getTotal());
+
+    calculateChange();
+}
+
+// HAPUS KERANJANG
+function removeCart(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+
+// TOTAL BELANJA
+function getTotal() {
+    return cart.reduce((sum, item) => {
+        return sum + item.price * item.qty;
+    }, 0);
+}
+
+// HITUNG KEMBALIAN
+function calculateChange() {
+    let payment = Number(document.getElementById("payment").value);
+    let change = payment - getTotal();
+
+    document.getElementById("change").textContent =
+        rupiah(Math.max(0, change));
+}
+
+// CHECKOUT
+function checkout() {
+    if (cart.length === 0) {
+        alert("Keranjang masih kosong.");
+        return;
+    }
+
+    let total = getTotal();
+    let payment = Number(document.getElementById("payment").value);
+
+    if (!Number.isFinite(payment) || payment < total) {
+        alert("Uang pembayaran belum mencukupi.");
+        return;
+    }
+
+    for (let item of cart) {
+        let product = products.find(p => p.id === item.id);
+
+        if (!product || product.stock < item.qty) {
+            alert("Stok barang berubah. Silakan periksa kembali.");
+            return;
+        }
+    }
+
+    let transaction = {
+        id: "TRX-" + Date.now(),
+        date: new Date().toISOString(),
+        items: cart.map(item => ({...item})),
+        total: total,
+        payment: payment,
+        change: payment - total
+    };
+
+    // KURANGI STOK
+    cart.forEach(item => {
+        let product = products.find(p => p.id === item.id);
+        product.stock -= item.qty;
+    });
+
+    transactions.push(transaction);
+
+    saveData();
+
+    printReceipt(transaction);
+
+    cart = [];
+    document.getElementById("payment").value = "";
+
+    renderCart();
+    refresh();
+}
+
+// CETAK STRUK
+function printReceipt(trx) {
+    let receipt = document.getElementById("receipt");
+
+    receipt.style.display = "block";
+
+    receipt.innerHTML = `
+        <div style="width:280px;margin:auto;font-family:monospace">
+            <center>
+                <h2>KASIRKU</h2>
+                <p>Terima kasih telah berbelanja</p>
+                <hr>
+            </center>
+
+            <p>No: ${trx.id}</p>
+            <p>${new Date(trx.date).toLocaleString("id-ID")}</p>
+            <hr>
+
+            ${trx.items.map(item => `
+                <p>${escapeHTML(item.name)}</p>
+                <p>${item.qty} x ${rupiah(item.price)}
+                = ${rupiah(item.qty * item.price)}</p>
+            `).join("")}
+
+            <hr>
+            <p>Total: ${rupiah(trx.total)}</p>
+            <p>Bayar: ${rupiah(trx.payment)}</p>
+            <p>Kembali: ${rupiah(trx.change)}</p>
+            <hr>
+            <center>
+                <p>Terima kasih atas kunjungan Anda.</p>
+                <p>Semoga hari Anda menyenangkan.</p>
+            </center>
+        </div>
+    `;
+
+    window.print();
+
+    receipt.style.display = "none";
+}
+
+// TANGGAL HARI INI
+function isToday(date) {
+    let d = new Date(date);
+    let now = new Date();
+
+    return d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+}
+
+// DASHBOARD DAN LAPORAN
+function refresh() {
+    renderProducts();
+
+    let today = transactions.filter(t => isToday(t.date));
+
+    let sales = today.reduce((sum, t) => sum + t.total, 0);
+
+    let itemCount = today.reduce((sum, t) =>
+        sum + t.items.reduce((a, item) => a + item.qty, 0), 0);
+
+    document.getElementById("todaySales").textContent = rupiah(sales);
+    document.getElementById("todayTransactions").textContent = today.length;
+    document.getElementById("totalProducts").textContent = products.length;
+
+    document.getElementById("reportSales").textContent = rupiah(sales);
+    document.getElementById("reportCount").textContent = today.length;
+    document.getElementById("reportItems").textContent = itemCount;
+
+    let rows = transactions.slice().reverse();
+
+    document.getElementById("recentTransactions").innerHTML =
+        rows.slice(0, 5).map(t => `
+            <tr>
+                <td>${new Date(t.date).toLocaleDateString("id-ID")}</td>
+                <td>${t.id}</td>
+                <td>${rupiah(t.total)}</td>
+            </tr>
+        `).
